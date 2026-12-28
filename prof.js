@@ -7,7 +7,7 @@ function edit() {
   const keep = () => { S.name = line(nm.value) || S.name; S.msg = line(ms.value).slice(0, 40); save(); }, file = h('input', { type: 'file', accept: 'image/*', onchange: e => { const f = e.target.files[0]; if (f) { keep(); crop(f); } } });
   pane('プロフィール', h('div', { style: 'display:grid;gap:14px' }, h('div.big-av', null, ava({ me: 1, ch: S.ch })), h('div.row', { style: 'justify-content:center' }, h('label.btn', null, '写真をえらぶ', file), App.hasPic() && h('button', { onclick: async () => { keep(); await setPic(null); toast('キャラクターの顔にもどしました'); edit(); } }, '写真をやめる')),
     h('p.note', { style: 'text-align:center' }, '写真、名前、ひとことは、このゲームを開いた人みんなに見えます。'),
-    h('label', { style: 'font-weight:700' }, '名前（8文字まで。何度でも変えられます）', nm), h('label', { style: 'font-weight:700' }, 'ひとこと ', ct, ms),
+    h('label', { style: 'font-weight:700' }, '名前（8文字まで。何度でも変えられます）', nm), S.debt > 0 && h('p.note', null, `いまは借金中なので、みんなには「${App.nick()}」と見えます。全部返すと戻ります。`), h('label', { style: 'font-weight:700' }, 'ひとこと ', ct, ms),
     h('button.go', { onclick: () => { keep(); closePane(); toast('プロフィールを保存しました'); Snd.se('win'); } }, '保存する'), h('button', { onclick: () => { keep(); App.openChar(); } }, '操作中のキャラを見る')));
 }
 async function load(f) { // 大きな写真は先に縮める。描きなおすので、撮影場所などの情報は残らない
@@ -28,7 +28,7 @@ async function crop(f) {
 function view(r, back) {
   const S = App.S, on = [...App.others.values()].find(o => o.by === r.id && o.d?.sid), hid = !!S.hide?.[r.id];
   pane('プロフィール', h('div', { style: 'display:grid;gap:12px;text-align:center' }, h('div.big-av', null, ava(r)), h('p.big', null, r.name), r.msg && h('p', { style: 'background:var(--sand);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere' }, r.msg), h('p', null, `Lv.${r.lv}　${App.rank(r.best)}${on ? '　来場中' : ''}`), h('p.note', null, `所持金 ${fmt(r.coins)}　最高 ${fmt(r.best)}　対戦 ${r.vs}勝`),
-    on && h('button.go', { onclick: () => Vs.pick(on) }, '対戦を申しこむ'), h('div.row', { style: 'justify-content:center' }, back && h('button', { onclick: App.openRank }, 'ランキングへもどる'), (r.pv || hid) && h('button', { onclick: () => { S.hide ||= {}; if (hid) delete S.hide[r.id]; else S.hide[r.id] = 1; save(); view(r, back); } }, hid ? '写真を表示する' : 'この人の写真をかくす'))));
+    on && on.d.g !== 'vs' && h('button.go', { onclick: () => Vs.pick(on) }, on.d.g ? (on.d.pt ? '同じ台に行く' : '観戦する') : '対戦を申しこむ'), h('div.row', { style: 'justify-content:center' }, back && h('button', { onclick: App.openRank }, 'ランキングへもどる'), (r.pv || hid) && h('button', { onclick: () => { S.hide ||= {}; if (hid) delete S.hide[r.id]; else S.hide[r.id] = 1; save(); view(r, back); } }, hid ? '写真を表示する' : 'この人の写真をかくす'))));
 }
 globalThis.Prof = { edit, view };
 })();

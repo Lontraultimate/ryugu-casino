@@ -63,7 +63,10 @@ const SE = {
   big: () => { arp([72, 76, 79, 84, 88, 91, 96, 91, 96, 100], .09, { v: .2, len: .5 }); arp([48, 55, 60, 64], .2, { type: 'sawtooth', v: .09, len: .7, cut: 1500 }); for (let i = 0; i < 24; i++) tone(2400 + Math.random() * 2200, AC.currentTime + .5 + i * .05, .09, { type: 'sine', v: .07 }); },
   fan: () => { const t = AC.currentTime; [[67, 0], [67, .16], [67, .24], [72, .34], [67, .56], [72, .68], [76, .8]].forEach(([n, d]) => tone(mf(n), t + d, .22, { type: 'sawtooth', v: .14, cut: 2600 })); }, gun: () => { hiss(AC.currentTime, .3, { v: .5, f: 900, type: 'lowpass' }); tone(1500, AC.currentTime, .3, { type: 'square', v: .08 }); },
   hoof: () => { for (const d of [0, .09, .18]) tone(120, AC.currentTime + d, .06, { type: 'sine', v: .22, f2: 60 }); }, engine: () => { tone(90 + Math.random() * 30, AC.currentTime, .22, { type: 'sawtooth', v: .1, f2: 130, cut: 700 }); hiss(AC.currentTime, .2, { v: .06, f: 900, type: 'bandpass' }); },
-  charge: () => { tone(120, AC.currentTime, 1.5, { type: 'sawtooth', v: .1, f2: 960, cut: 2400 }); hiss(AC.currentTime, 1.4, { v: .04, f: 3000 }); }, open: () => { arp([84, 88, 91, 96, 100], .05, { type: 'sine', v: .16, len: .8 }); hiss(AC.currentTime, .6, { v: .14, f: 5000 }); }, heart: () => { const t = AC.currentTime; [0, .22].forEach(d => tone(65, t + d, .16, { type: 'sine', v: .6, f2: 40 })); }, bubble: () => tone(300 + Math.random() * 300, AC.currentTime, .1, { type: 'sine', v: .08, f2: 1100 }),
+  charge: () => { tone(120, AC.currentTime, 1.5, { type: 'sawtooth', v: .1, f2: 960, cut: 2400 }); hiss(AC.currentTime, 1.4, { v: .04, f: 3000 }); }, open: () => { arp([84, 88, 91, 96, 100], .05, { type: 'sine', v: .16, len: .8 }); hiss(AC.currentTime, .6, { v: .14, f: 5000 }); }, heart: () => { const t = AC.currentTime; [0, .22].forEach(d => tone(65, t + d, .16, { type: 'sine', v: .6, f2: 40 })); }, cutin: () => { hiss(AC.currentTime, .5, { v: .4, f: 1800, type: 'bandpass' }); tone(200, AC.currentTime, .5, { type: 'sawtooth', v: .16, f2: 1400, cut: 3000 }); arp([84, 88, 84, 88, 84, 88, 91], .1, { type: 'square', v: .06, len: .12 }); },
+  boom: () => { tone(120, AC.currentTime, .9, { type: 'sine', v: .7, f2: 30 }); hiss(AC.currentTime, .9, { v: .45, f: 700, type: 'lowpass' }); hiss(AC.currentTime, 1.4, { v: .18, f: 6000 }); }, coins: () => { for (let i = 0; i < 5; i++) { const t = AC.currentTime + i * .05 + Math.random() * .03; tone(2600 + Math.random() * 2400, t, .1, { type: 'sine', v: .05 }); hiss(t, .03, { v: .05, f: 7000 }); } },
+  roll: () => { for (let i = 0; i < 34; i++) hiss(AC.currentTime + i * .06, .05, { v: .05 + i * .004, f: 1400, type: 'bandpass' }); }, jack: () => { const t = AC.currentTime; [[60, 0], [64, .14], [67, .28], [72, .42], [72, .7], [71, .84], [72, .98], [76, 1.26], [79, 1.6], [84, 1.95]].forEach(([n, d]) => { tone(mf(n), t + d, n > 80 ? 1.6 : .3, { type: 'sawtooth', v: .15, cut: 3000 }); tone(mf(n + 7), t + d, n > 80 ? 1.6 : .3, { type: 'sawtooth', v: .07, cut: 2600 }); }); [48, 55, 60, 64, 67].forEach(n => tone(mf(n), t + 1.95, 1.8, { v: .1 })); hiss(t + 1.95, 1.6, { v: .2, f: 5000 }); },
+  bubble: () => tone(300 + Math.random() * 300, AC.currentTime, .1, { type: 'sine', v: .08, f2: 1100 }),
 };
 function se(n) { if (AC && cfg.se > 0 && SE[n]) try { SE[n](); } catch {} }
 // ---- 声: 日本語の読み上げが使えればキャラごとに高さを変えて使う。なければ合成の「ピコピコ語」 ----
@@ -85,5 +88,5 @@ function voice(c, text) { // cfg.voice 0:なし 1:読み上げ 2:ピコピコ語
   babble(text, c.v);
 }
 document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
-globalThis.Snd = { init, bgm, se, voice, cfg, vol, SONG };
+globalThis.Snd = { init, bgm, now: () => cur, se, voice, cfg, vol, SONG };
 })();
